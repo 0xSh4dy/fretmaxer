@@ -18,7 +18,7 @@ pub fn brand(ui: &mut Ui) {
         logo(ui);
         ui.vertical(|ui| {
             ui.spacing_mut().item_spacing.y = 1.0;
-            ui.label(RichText::new("AUDIOMON").size(16.0).color(TEXT));
+            ui.label(RichText::new("FRETMAXER").size(16.0).color(TEXT));
             ui.label(RichText::new("PITCH · STUDIO").size(9.5).color(FAINT));
         });
     });
