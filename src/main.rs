@@ -2,21 +2,34 @@ mod audio;
 mod config;
 mod screens;
 mod theme;
-mod widgets;
 mod utils;
+mod widgets;
 
 use std::sync::{Arc, Mutex};
 
 use config::CurrentMode;
 use eframe::egui::{self, Align, Layout, Margin, Sense};
 
-#[derive(Default)]
 struct Fretmaxer {
     mode: CurrentMode,
     tuner: screens::tuner::TunerScreen,
     curve: screens::curve::CurveScreen,
     capture: Option<cpal::Stream>,
     audio_buffer: Arc<Mutex<audio::RecordedAudioInfo>>,
+    sample_rate: u32,
+}
+
+impl Default for Fretmaxer {
+    fn default() -> Self {
+        Self {
+            mode: CurrentMode::default(),
+            tuner: Default::default(),
+            curve: Default::default(),
+            capture: None,
+            audio_buffer: Default::default(),
+            sample_rate: audio::DEFAULT_SAMPLE_RATE,
+        }
+    }
 }
 
 impl Fretmaxer {
@@ -24,18 +37,58 @@ impl Fretmaxer {
         match self.mode {
             CurrentMode::BendVibratoCurve => {
                 if self.capture.is_none() {
-                    match audio::record_audio(Arc::clone(&self.audio_buffer)) {
-                        Ok(stream) => self.capture = Some(stream),
-                        Err(err) => {
-                            eprintln!("fretmaxer: could not start audio capture: {err}");
-                        }
-                    }
+                    self.start_capture();
                 }
             }
             CurrentMode::Tuner => {
                 self.capture = None;
                 if let Ok(info) = self.audio_buffer.lock() {
                     println!("{info}");
+                }
+            }
+        }
+    }
+
+    fn start_capture(&mut self) {
+        match audio::record_audio(Arc::clone(&self.audio_buffer), self.sample_rate) {
+            Ok(stream) => self.capture = Some(stream),
+            Err(err) => {
+                eprintln!(
+                    "fretmaxer: could not start audio capture at {} Hz: {err}",
+                    self.sample_rate
+                );
+                let fallback = audio::default_sample_rate();
+                if self.sample_rate != fallback {
+                    self.sample_rate = fallback;
+                    match audio::record_audio(Arc::clone(&self.audio_buffer), self.sample_rate) {
+                        Ok(stream) => self.capture = Some(stream),
+                        Err(err) => eprintln!("fretmaxer: could not start audio capture: {err}"),
+                    }
+                }
+            }
+        }
+    }
+
+    fn apply_sample_rate(&mut self) {
+        let requested = self.sample_rate;
+        let previous = self
+            .audio_buffer
+            .lock()
+            .map(|info| info.sample_rate)
+            .unwrap_or(audio::DEFAULT_SAMPLE_RATE);
+        if requested == previous {
+            return;
+        }
+
+        self.capture = None;
+        match audio::record_audio(Arc::clone(&self.audio_buffer), requested) {
+            Ok(stream) => self.capture = Some(stream),
+            Err(err) => {
+                eprintln!("fretmaxer: could not switch sample rate to {requested} Hz: {err}");
+                self.sample_rate = previous;
+                match audio::record_audio(Arc::clone(&self.audio_buffer), previous) {
+                    Ok(stream) => self.capture = Some(stream),
+                    Err(err) => eprintln!("fretmaxer: could not restart audio capture: {err}"),
                 }
             }
         }
@@ -87,10 +140,19 @@ impl eframe::App for Fretmaxer {
                         ui.set_min_width(ui.available_width());
                         match self.mode {
                             CurrentMode::Tuner => self.tuner.ui(ui),
-                            CurrentMode::BendVibratoCurve => self.curve.ui(ui),
+                            CurrentMode::BendVibratoCurve => {
+                                if let Ok(info) = self.audio_buffer.lock() {
+                                    self.curve.ingest(&info);
+                                }
+                                self.curve.ui(ui, &mut self.sample_rate);
+                            }
                         }
                     });
             });
+
+        if self.mode == CurrentMode::BendVibratoCurve && !ui.ctx().input(|i| i.pointer.any_down()) {
+            self.apply_sample_rate();
+        }
     }
 
     fn clear_color(&self, _visuals: &egui::Visuals) -> [f32; 4] {

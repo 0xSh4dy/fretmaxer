@@ -4,6 +4,7 @@ pub struct Ringbuffer<T, const N: usize> {
     data: [T; N],
     read_ptr: usize,
     write_ptr: usize,
+    written: u64,
 }
 
 impl<T: Copy + Default, const N: usize> Ringbuffer<T, N> {
@@ -12,11 +13,41 @@ impl<T: Copy + Default, const N: usize> Ringbuffer<T, N> {
             data: [T::default(); N],
             read_ptr: 0,
             write_ptr: 0,
+            written: 0,
         }
     }
+
     pub fn append(&mut self, val: T) {
         self.data[self.write_ptr] = val;
         self.write_ptr = (self.write_ptr + 1) % N;
+        self.written += 1;
+    }
+
+    pub fn written(&self) -> u64 {
+        self.written
+    }
+
+    /// Values still stored; once full, an append overwrites the oldest.
+    pub fn retained(&self) -> usize {
+        self.written.min(N as u64) as usize
+    }
+
+    /// Absolute index of the oldest retained value.
+    pub fn first_index(&self) -> u64 {
+        self.written - self.retained() as u64
+    }
+
+    /// Copies retained values from `start` onward in order and returns the
+    /// clamped start index.
+    pub fn copy_since(&self, start: u64, out: &mut Vec<T>) -> u64 {
+        out.clear();
+
+        let start = start.max(self.first_index()).min(self.written);
+        out.reserve((self.written - start) as usize);
+        for index in start..self.written {
+            out.push(self.data[(index % N as u64) as usize]);
+        }
+        start
     }
 
     pub fn read(&self) -> T {
@@ -148,5 +179,55 @@ mod tests {
         rb.append(4); // wraps to index 0, overwriting `1`
 
         assert_eq!(rb.read(), 4);
+    }
+
+    #[test]
+    fn test_written_and_retained() {
+        let mut rb = Ringbuffer::<i32, 3>::new();
+        assert_eq!(rb.written(), 0);
+        assert_eq!(rb.retained(), 0);
+        assert_eq!(rb.first_index(), 0);
+
+        rb.append(1);
+        rb.append(2);
+        assert_eq!(rb.written(), 2);
+        assert_eq!(rb.retained(), 2);
+        assert_eq!(rb.first_index(), 0);
+
+        rb.append(3);
+        rb.append(4);
+        assert_eq!(rb.written(), 4);
+        assert_eq!(rb.retained(), 3);
+        assert_eq!(rb.first_index(), 1);
+    }
+
+    #[test]
+    fn test_copy_since_returns_chronological_values() {
+        let mut rb = Ringbuffer::<i32, 3>::new();
+        rb.append(1);
+        rb.append(2);
+        rb.append(3);
+        rb.append(4); // overwrites 1
+
+        let mut out = Vec::new();
+        rb.copy_since(0, &mut out);
+        assert_eq!(out, vec![2, 3, 4]);
+
+        rb.copy_since(2, &mut out);
+        assert_eq!(out, vec![3, 4]);
+
+        rb.copy_since(4, &mut out);
+        assert!(out.is_empty());
+    }
+
+    #[test]
+    fn test_copy_since_clears_stale_output() {
+        let mut rb = Ringbuffer::<i32, 3>::new();
+        rb.append(7);
+
+        let mut out = vec![99];
+        let start = rb.copy_since(5, &mut out);
+        assert_eq!(start, 1);
+        assert!(out.is_empty());
     }
 }
