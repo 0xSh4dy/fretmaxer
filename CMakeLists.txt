@@ -15,6 +15,7 @@ target_sources(Fretmaxer PRIVATE
     Source/Main.cpp
     Source/MainComponent.cpp
     Source/UI/BendVibratoView.cpp
+    Source/UI/HomeView.cpp
 )
 
 target_compile_definitions(

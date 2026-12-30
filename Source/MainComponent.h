@@ -1,10 +1,10 @@
 #pragma once
 
-#include "juce_core/system/juce_PlatformDefs.h"
 #include "juce_graphics/juce_graphics.h"
 #include "juce_gui_basics/juce_gui_basics.h"
 
 #include "UI/BendVibratoView.h"
+#include "UI/FretmaxerLookAndFeel.h"
 #include "UI/HomeView.h"
 #include "UI/TunerView.h"
 
@@ -16,28 +16,43 @@ enum class ViewMode {
 };
 
 class HeaderComponent : public juce::Component {
+  using ButtonClickCallback = std::function<void(ViewMode)>;
+
 public:
   HeaderComponent();
   void resized() override;
-  void setActiveMode(ViewMode newMode);
+  void paint(juce::Graphics &g) override;
+  void setButtonClickCallback(ButtonClickCallback callback) {
+    onButtonClicked_ = callback;
+  }
 
 private:
-  void configureButton(juce::Button &b,ViewMode mode);
-
+  void configureButton(juce::Button &b, ViewMode mode);
   ViewMode currentMode_ = ViewMode::Home;
   juce::TextButton homeButton_{"HOME"};
-  juce::TextButton plotButton_{"PLOT"};
+  juce::TextButton plotButton_{"BEND / VIB"};
   juce::TextButton tunerButton_{"TUNER"};
+
+  juce::Rectangle<int> brandBounds_;
+  juce::Rectangle<int> navTrackBounds_;
+  juce::Rectangle<int> statusChipBounds_;
+  ButtonClickCallback onButtonClicked_;
 
   JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(HeaderComponent)
 };
 
 class BodyComponent : public juce::Component {
 public:
-  void resized() override;
   BodyComponent();
+  void resized() override;
+  void renderAccordingToMode(ViewMode mode);
 
 private:
+  juce::Component *getViewForMode(ViewMode mode);
+  HomeView homeView_;
+  TunerView tunerView_;
+  BendVibratoView bendVibratoView_;
+  juce::Component* activeView_ = nullptr;
   JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(BodyComponent);
 };
 
@@ -55,14 +70,13 @@ private:
 class MainComponent : public juce::Component {
 public:
   MainComponent();
-  ~MainComponent() override = default;
+  ~MainComponent() override;
 
   void resized() override;
+  void paint(juce::Graphics &g) override;
 
 private:
-  HomeView homeView_;
-  TunerView tunerView_;
-  BendVibratoView bendVibratoView_;
+  FretmaxerLookAndFeel lookAndFeel_;
 
   HeaderComponent header_;
   BodyComponent body_;
