@@ -5,7 +5,6 @@
 #include "juce_gui_basics/juce_gui_basics.h"
 
 namespace fretmaxer {
-namespace {
 void drawPickGlyph(juce::Graphics &g, juce::Rectangle<float> icon,
                    juce::Colour colour) {
   const float cx = icon.getCentreX();
@@ -26,8 +25,6 @@ void drawPickGlyph(juce::Graphics &g, juce::Rectangle<float> icon,
   g.setColour(colour);
   g.fillPath(pick);
 }
-
-} // namespace
 
 MainComponent::MainComponent() {
   setLookAndFeel(&lookAndFeel_);
