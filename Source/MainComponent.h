@@ -1,13 +1,17 @@
 #pragma once
 
+#include "Audio/SPSCRingBuffer.h"
 #include "UI/FretmaxerLookAndFeel.h"
 #include "UI/Layout/BodyComponent.h"
 #include "UI/Layout/FooterComponent.h"
 #include "UI/Layout/HeaderComponent.h"
+
 #include "juce_audio_utils/juce_audio_utils.h"
+#include "juce_core/juce_core.h"
 #include "juce_graphics/juce_graphics.h"
 
 namespace fretmaxer {
+inline constexpr int kMaxSamples = 8192;
 class MainComponent : public juce::AudioAppComponent {
 public:
   MainComponent();
@@ -22,9 +26,11 @@ public:
 
 private:
   FretmaxerLookAndFeel lookAndFeel_;
-
   HeaderComponent header_;
   BodyComponent body_;
   FooterComponent footer_;
+  juce::WaitableEvent audioBuffReadyEvent_;
+  SPSCRingBuffer<float,kMaxSamples> ringBuffer_;
+  double sampleRate_;
 };
 } // namespace fretmaxer

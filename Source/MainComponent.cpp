@@ -1,7 +1,8 @@
 #include "MainComponent.h"
+#include "Log.h"
 #include "UI/LayoutUtils.h"
 #include "UI/Theme.h"
-#include "juce_gui_basics/juce_gui_basics.h"
+#include "juce_core/juce_core.h"
 
 namespace fretmaxer {
 MainComponent::MainComponent() {
@@ -16,9 +17,13 @@ MainComponent::MainComponent() {
       [&](ViewMode mode) { body_.renderAccordingToMode(mode); });
   auto size = layout::getProportionalScreenSize(0.75f, 0.75f);
   setSize(size.getWidth(), size.getHeight());
+  setAudioChannels(1, 0);
 }
 
-MainComponent::~MainComponent() { setLookAndFeel(nullptr); }
+MainComponent::~MainComponent() {
+  setLookAndFeel(nullptr);
+  shutdownAudio();
+}
 
 void MainComponent::paint(juce::Graphics &g) { g.fillAll(theme::ink); }
 
@@ -36,8 +41,22 @@ void MainComponent::resized() {
 }
 
 void MainComponent::prepareToPlay(int samplesPerBlockExpected,
-                                  double sampleRate) {}
+                                  double sampleRate) {
+  juce::ignoreUnused(samplesPerBlockExpected);
+  sampleRate_ = sampleRate;
+}
+
 void MainComponent::getNextAudioBlock(
-    const juce::AudioSourceChannelInfo &bufferToFill) {}
+    const juce::AudioSourceChannelInfo &bufferToFill) {
+  auto *buffer = bufferToFill.buffer;
+  int startSample = bufferToFill.startSample;
+  int numSamples = bufferToFill.numSamples;
+  auto *samples = buffer->getReadPointer(0);
+  int nWritten = ringBuffer_.write(numSamples, &samples[startSample]);
+  if (nWritten == 0) {
+    LOG("Failed to write audio samples to the ring buffer\n");
+  }
+  audioBuffReadyEvent_.signal();
+}
 void MainComponent::releaseResources() {}
 } // namespace fretmaxer
