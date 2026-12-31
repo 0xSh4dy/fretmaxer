@@ -4,7 +4,6 @@
 #include <cmath>
 
 namespace fretmaxer {
-namespace {
 void drawSoftShadow(juce::Graphics &g, juce::Rectangle<float> bounds,
                     float corner) {
   g.setColour(juce::Colours::black.withAlpha(0.22f));
@@ -18,13 +17,12 @@ void drawSoftShadow(juce::Graphics &g, juce::Rectangle<float> bounds,
 void drawPanel(juce::Graphics &g, juce::Rectangle<float> bounds, float corner,
                juce::Colour top, juce::Colour bottom,
                juce::Colour borderColour) {
-  g.setGradientFill(juce::ColourGradient::vertical(
-      top, bounds.getY(), bottom, bounds.getBottom()));
+  g.setGradientFill(juce::ColourGradient::vertical(top, bounds.getY(), bottom,
+                                                   bounds.getBottom()));
   g.fillRoundedRectangle(bounds, corner);
   g.setColour(borderColour);
   g.drawRoundedRectangle(bounds.reduced(0.5f), corner, 1.0f);
 }
-
 
 void drawExpressionCurve(juce::Graphics &g, juce::Rectangle<float> board) {
   const float x0 = board.getX() + board.getWidth() * 0.04f;
@@ -34,8 +32,7 @@ void drawExpressionCurve(juce::Graphics &g, juce::Rectangle<float> board) {
   const float vibratoAmp = board.getHeight() * 0.085f;
 
   auto smoothStep = [](float edge0, float edge1, float x) {
-    const float t =
-        juce::jlimit(0.0f, 1.0f, (x - edge0) / (edge1 - edge0));
+    const float t = juce::jlimit(0.0f, 1.0f, (x - edge0) / (edge1 - edge0));
     return t * t * (3.0f - 2.0f * t);
   };
 
@@ -47,9 +44,9 @@ void drawExpressionCurve(juce::Graphics &g, juce::Rectangle<float> board) {
                           (1.0f - 0.10f * smoothStep(0.82f, 0.97f, t));
     const float vibEnv =
         smoothStep(0.42f, 0.52f, t) * (1.0f - smoothStep(0.86f, 0.97f, t));
-    const float vib = std::sin((t - 0.42f) *
-                               juce::MathConstants<float>::twoPi * 5.0f) *
-                      vibEnv;
+    const float vib =
+        std::sin((t - 0.42f) * juce::MathConstants<float>::twoPi * 5.0f) *
+        vibEnv;
     const float x = juce::jmap(t, 0.0f, 1.0f, x0, x1);
     const float y = baseline - bendEnv * bendHeight - vib * vibratoAmp;
 
@@ -81,8 +78,8 @@ void drawFretboardVisual(juce::Graphics &g, juce::Rectangle<float> area) {
     return;
 
   drawSoftShadow(g, area, 18.0f);
-  drawPanel(g, area, 18.0f, juce::Colour(0xff0c141c),
-            juce::Colour(0xff0c1219), juce::Colour(0xff233343));
+  drawPanel(g, area, 18.0f, juce::Colour(0xff0c141c), juce::Colour(0xff0c1219),
+            juce::Colour(0xff233343));
 
   g.saveState();
   juce::Path clip;
@@ -93,8 +90,8 @@ void drawFretboardVisual(juce::Graphics &g, juce::Rectangle<float> area) {
   g.setGradientFill(juce::ColourGradient(
       theme::amber.withAlpha(0.10f), area.getCentreX(),
       area.getCentreY() + area.getHeight() * 0.08f,
-      theme::amber.withAlpha(0.0f),
-      area.getCentreX() + area.getWidth() * 0.55f, area.getCentreY(), true));
+      theme::amber.withAlpha(0.0f), area.getCentreX() + area.getWidth() * 0.55f,
+      area.getCentreY(), true));
   g.fillRect(area);
 
   auto inner = area.reduced(17.0f, 14.0f);
@@ -108,8 +105,8 @@ void drawFretboardVisual(juce::Graphics &g, juce::Rectangle<float> area) {
   g.drawText("PITCH TRACE", headerRow.withTrimmedLeft(11.0f),
              juce::Justification::centredLeft, false);
   g.setColour(theme::textDim);
-  g.drawText("BEND  /  VIBRATO", headerRow,
-             juce::Justification::centredRight, false);
+  g.drawText("BEND  /  VIBRATO", headerRow, juce::Justification::centredRight,
+             false);
 
   inner.removeFromTop(6.0f);
 
@@ -118,11 +115,12 @@ void drawFretboardVisual(juce::Graphics &g, juce::Rectangle<float> area) {
   const char *notes[] = {"E", "A", "D", "G", "B", "e"};
   g.setFont(theme::uiFont(9.0f, true));
   for (int i = 0; i < 6; ++i) {
-    const float x =
-        noteRow.getX() + noteRow.getWidth() * (static_cast<float>(i) + 0.5f) / 6.0f;
+    const float x = noteRow.getX() +
+                    noteRow.getWidth() * (static_cast<float>(i) + 0.5f) / 6.0f;
     g.setColour(i == 0 ? theme::amber : theme::textDim);
-    g.drawText(notes[i], juce::Rectangle<float>(x - 10.0f, noteRow.getY(),
-                                                20.0f, noteRow.getHeight()),
+    g.drawText(notes[i],
+               juce::Rectangle<float>(x - 10.0f, noteRow.getY(), 20.0f,
+                                      noteRow.getHeight()),
                juce::Justification::centred, false);
   }
 
@@ -130,8 +128,8 @@ void drawFretboardVisual(juce::Graphics &g, juce::Rectangle<float> area) {
 
   // Faint analyser grid behind the fretboard
   for (int i = 1; i < 5; ++i) {
-    const float y = boardArea.getY() +
-                    boardArea.getHeight() * static_cast<float>(i) / 5.0f;
+    const float y =
+        boardArea.getY() + boardArea.getHeight() * static_cast<float>(i) / 5.0f;
     g.setColour(juce::Colours::white.withAlpha(0.025f));
     g.drawHorizontalLine(juce::roundToInt(y), boardArea.getX(),
                          boardArea.getRight());
@@ -151,7 +149,8 @@ void drawFretboardVisual(juce::Graphics &g, juce::Rectangle<float> area) {
 
   // Subtle wood grain
   for (int i = 1; i <= 5; ++i) {
-    const float y = board.getY() + board.getHeight() * static_cast<float>(i) / 6.0f;
+    const float y =
+        board.getY() + board.getHeight() * static_cast<float>(i) / 6.0f;
     g.setColour(juce::Colour(0xfff7cfa3).withAlpha(0.055f));
     g.drawHorizontalLine(juce::roundToInt(y), board.getX() + 6.0f,
                          board.getRight() - 6.0f);
@@ -160,7 +159,7 @@ void drawFretboardVisual(juce::Graphics &g, juce::Rectangle<float> area) {
   g.drawRoundedRectangle(board.reduced(0.5f), 12.0f, 1.0f);
 
   // Fret wires
-  const float frets[] = {0.11f, 0.21f, 0.30f, 0.385f, 0.462f,
+  const float frets[] = {0.11f,  0.21f,  0.30f,  0.385f, 0.462f,
                          0.532f, 0.598f, 0.658f, 0.714f, 0.766f,
                          0.814f, 0.858f, 0.900f, 0.940f, 0.977f};
   for (const float fret : frets) {
@@ -203,8 +202,8 @@ void drawFretboardVisual(juce::Graphics &g, juce::Rectangle<float> area) {
   const float stringPad = board.getHeight() * 0.18f;
   const float stringSpan = board.getHeight() - stringPad * 2.0f;
   for (int i = 0; i < 6; ++i) {
-    const float y = board.getY() + stringPad +
-                    stringSpan * static_cast<float>(i) / 5.0f;
+    const float y =
+        board.getY() + stringPad + stringSpan * static_cast<float>(i) / 5.0f;
     const float thickness = 0.8f + static_cast<float>(i) * 0.36f;
     const juce::Colour stringColour =
         i >= 3 ? juce::Colour(0xffc9a064) : juce::Colour(0xffdfe5ea);
@@ -245,16 +244,15 @@ void drawCardIcon(juce::Graphics &g, juce::Rectangle<float> tile, int kind,
                       juce::MathConstants<float>::pi * 1.18f,
                       juce::MathConstants<float>::pi * 1.82f, true);
     g.setColour(accent);
-    g.strokePath(arc, juce::PathStrokeType(2.2f,
-                                           juce::PathStrokeType::curved,
+    g.strokePath(arc, juce::PathStrokeType(2.2f, juce::PathStrokeType::curved,
                                            juce::PathStrokeType::rounded));
 
     juce::Path needle;
     needle.startNewSubPath(cx, cy + r * 0.18f);
     needle.lineTo(cx + r * 0.44f, cy - r * 0.42f);
-    g.strokePath(needle, juce::PathStrokeType(2.0f,
-                                              juce::PathStrokeType::curved,
-                                              juce::PathStrokeType::rounded));
+    g.strokePath(needle,
+                 juce::PathStrokeType(2.0f, juce::PathStrokeType::curved,
+                                      juce::PathStrokeType::rounded));
     g.fillEllipse(cx - 2.5f, cy + r * 0.18f - 2.5f, 5.0f, 5.0f);
   } else if (kind == 1) {
     // Bend and vibrato waveform
@@ -262,21 +260,16 @@ void drawCardIcon(juce::Graphics &g, juce::Rectangle<float> tile, int kind,
     const float left = icon.getX();
     const float width = icon.getWidth();
     wave.startNewSubPath(left, cy + size * 0.16f);
-    wave.cubicTo(left + width * 0.16f, cy + size * 0.16f,
-                 left + width * 0.22f, cy - size * 0.34f,
-                 left + width * 0.44f, cy - size * 0.34f);
-    wave.cubicTo(left + width * 0.56f, cy - size * 0.34f,
-                 left + width * 0.58f, cy - size * 0.08f,
-                 left + width * 0.66f, cy - size * 0.08f);
-    wave.cubicTo(left + width * 0.73f, cy - size * 0.08f,
-                 left + width * 0.72f, cy - size * 0.30f,
-                 left + width * 0.80f, cy - size * 0.30f);
-    wave.cubicTo(left + width * 0.88f, cy - size * 0.30f,
-                 left + width * 0.88f, cy + size * 0.04f,
-                 left + width, cy + size * 0.04f);
+    wave.cubicTo(left + width * 0.16f, cy + size * 0.16f, left + width * 0.22f,
+                 cy - size * 0.34f, left + width * 0.44f, cy - size * 0.34f);
+    wave.cubicTo(left + width * 0.56f, cy - size * 0.34f, left + width * 0.58f,
+                 cy - size * 0.08f, left + width * 0.66f, cy - size * 0.08f);
+    wave.cubicTo(left + width * 0.73f, cy - size * 0.08f, left + width * 0.72f,
+                 cy - size * 0.30f, left + width * 0.80f, cy - size * 0.30f);
+    wave.cubicTo(left + width * 0.88f, cy - size * 0.30f, left + width * 0.88f,
+                 cy + size * 0.04f, left + width, cy + size * 0.04f);
     g.setColour(accent);
-    g.strokePath(wave, juce::PathStrokeType(2.2f,
-                                            juce::PathStrokeType::curved,
+    g.strokePath(wave, juce::PathStrokeType(2.2f, juce::PathStrokeType::curved,
                                             juce::PathStrokeType::rounded));
     g.setColour(accent.withAlpha(0.28f));
     g.fillEllipse(left + width - 3.5f, cy + size * 0.04f - 3.5f, 7.0f, 7.0f);
@@ -288,11 +281,13 @@ void drawCardIcon(juce::Graphics &g, juce::Rectangle<float> tile, int kind,
     const float bottom = icon.getBottom() - size * 0.10f;
     g.setColour(accent.withAlpha(0.55f));
     for (int i = 0; i < 4; ++i) {
-      const float x = juce::jmap(static_cast<float>(i), 0.0f, 3.0f, left, right);
+      const float x =
+          juce::jmap(static_cast<float>(i), 0.0f, 3.0f, left, right);
       g.drawLine(x, top, x, bottom, 1.4f);
     }
     for (int i = 0; i < 3; ++i) {
-      const float y = juce::jmap(static_cast<float>(i), 0.0f, 2.0f, top, bottom);
+      const float y =
+          juce::jmap(static_cast<float>(i), 0.0f, 2.0f, top, bottom);
       g.drawLine(left, y, right, y, 1.4f);
     }
     const float col1 = juce::jmap(1.0f, 0.0f, 3.0f, left, right);
@@ -364,8 +359,7 @@ void drawHeroCopy(juce::Graphics &g, juce::Rectangle<float> area) {
   auto headlineArea = content.removeFromTop(lineHeight * 2.0f);
   g.setColour(theme::text);
   g.setFont(headlineFont);
-  g.drawText(line1,
-             headlineArea.removeFromTop(headlineArea.getHeight() * 0.5f),
+  g.drawText(line1, headlineArea.removeFromTop(headlineArea.getHeight() * 0.5f),
              juce::Justification::centredLeft, false);
   g.drawText(line2, headlineArea, juce::Justification::centredLeft, false);
   content.removeFromTop(gapAfterHeadline);
@@ -413,9 +407,9 @@ void drawCardPreview(juce::Graphics &g, juce::Rectangle<float> area, int kind,
   if (kind == 0) {
     // Pitch meter
     const float trackHeight = 6.0f;
-    auto track = juce::Rectangle<float>(
-        area.getX(), area.getCentreY() - trackHeight * 0.5f, area.getWidth(),
-        trackHeight);
+    auto track = juce::Rectangle<float>(area.getX(),
+                                        area.getCentreY() - trackHeight * 0.5f,
+                                        area.getWidth(), trackHeight);
     g.setColour(theme::surfaceLow);
     g.fillRoundedRectangle(track, trackHeight * 0.5f);
     g.setColour(theme::borderSoft);
@@ -423,7 +417,8 @@ void drawCardPreview(juce::Graphics &g, juce::Rectangle<float> area, int kind,
 
     g.setColour(theme::border);
     for (int i = 1; i < 4; ++i) {
-      const float x = track.getX() + track.getWidth() * static_cast<float>(i) / 4.0f;
+      const float x =
+          track.getX() + track.getWidth() * static_cast<float>(i) / 4.0f;
       g.drawLine(x, track.getY() - 2.0f, x, track.getBottom() + 2.0f, 1.0f);
     }
 
@@ -445,9 +440,9 @@ void drawCardPreview(juce::Graphics &g, juce::Rectangle<float> area, int kind,
       const float t = static_cast<float>(i) / static_cast<float>(points);
       const float x = juce::jmap(t, 0.0f, 1.0f, area.getX(), area.getRight());
       const float bend = juce::jlimit(0.0f, 1.0f, (t - 0.12f) / 0.28f);
-      const float vib = (t > 0.42f ? 1.0f : 0.0f) *
-                        std::sin((t - 0.42f) *
-                                 juce::MathConstants<float>::twoPi * 3.5f);
+      const float vib =
+          (t > 0.42f ? 1.0f : 0.0f) *
+          std::sin((t - 0.42f) * juce::MathConstants<float>::twoPi * 3.5f);
       const float y = area.getCentreY() + area.getHeight() * 0.18f -
                       bend * area.getHeight() * 0.34f -
                       vib * area.getHeight() * 0.15f;
@@ -471,8 +466,9 @@ void drawCardPreview(juce::Graphics &g, juce::Rectangle<float> area, int kind,
         static_cast<float>(barCount);
     for (int i = 0; i < barCount; ++i) {
       const float pattern =
-          0.26f + 0.74f * (0.5f + 0.5f * std::sin(static_cast<float>(i) * 0.72f +
-                                                 0.6f));
+          0.26f +
+          0.74f *
+              (0.5f + 0.5f * std::sin(static_cast<float>(i) * 0.72f + 0.6f));
       const float h = juce::jmax(4.0f, area.getHeight() * pattern);
       const float x = area.getX() + static_cast<float>(i) * (barWidth + gap);
       const float y = area.getBottom() - h;
@@ -487,12 +483,12 @@ void drawFeatureCard(juce::Graphics &g, juce::Rectangle<float> card,
                      const char *title, const char *description,
                      const char *index, juce::Colour accent, int iconKind) {
   drawSoftShadow(g, card, 16.0f);
-  drawPanel(g, card, 16.0f, juce::Colour(0xff151f29),
-            juce::Colour(0xff101821), theme::borderSoft);
+  drawPanel(g, card, 16.0f, juce::Colour(0xff151f29), juce::Colour(0xff101821),
+            theme::borderSoft);
 
   const float padX = juce::jlimit(14.0f, 20.0f, card.getWidth() * 0.045f);
-  auto inner = card.reduced(padX,
-                            juce::jlimit(14.0f, 18.0f, card.getHeight() * 0.09f));
+  auto inner =
+      card.reduced(padX, juce::jlimit(14.0f, 18.0f, card.getHeight() * 0.09f));
 
   const float iconSize = juce::jlimit(34.0f, 44.0f, card.getHeight() * 0.24f);
   auto topRow = inner.removeFromTop(iconSize);
@@ -525,7 +521,8 @@ void drawFeatureCard(juce::Graphics &g, juce::Rectangle<float> card,
   inner.removeFromTop(10.0f);
   if (inner.getHeight() > 20.0f) {
     const float previewHeight = juce::jmin(34.0f, inner.getHeight());
-    auto previewArea = inner.withSizeKeepingCentre(inner.getWidth(), previewHeight);
+    auto previewArea =
+        inner.withSizeKeepingCentre(inner.getWidth(), previewHeight);
     drawCardPreview(g, previewArea, iconKind, accent);
   }
 
@@ -536,7 +533,6 @@ void drawFeatureCard(juce::Graphics &g, juce::Rectangle<float> card,
   g.setColour(accent.withAlpha(0.85f));
   g.fillRoundedRectangle(bottomAccent, 1.5f);
 }
-} // namespace
 
 void HomeView::paint(juce::Graphics &g) {
   auto bounds = getLocalBounds().toFloat();
@@ -551,16 +547,19 @@ void HomeView::paint(juce::Graphics &g) {
 
   // Ambient warm and cool light pools
   g.setGradientFill(juce::ColourGradient(
-      theme::amberDeep.withAlpha(0.055f), bounds.getX() + bounds.getWidth() * 0.12f,
-      bounds.getBottom(), theme::amberDeep.withAlpha(0.0f),
+      theme::amberDeep.withAlpha(0.055f),
+      bounds.getX() + bounds.getWidth() * 0.12f, bounds.getBottom(),
+      theme::amberDeep.withAlpha(0.0f),
       bounds.getX() + bounds.getWidth() * 0.12f + bounds.getHeight() * 0.75f,
       bounds.getBottom(), true));
   g.fillRect(bounds);
-  g.setGradientFill(juce::ColourGradient(
-      theme::teal.withAlpha(0.045f), bounds.getRight() - bounds.getWidth() * 0.10f,
-      bounds.getY(), theme::teal.withAlpha(0.0f),
-      bounds.getRight() - bounds.getWidth() * 0.10f + bounds.getHeight() * 0.65f,
-      bounds.getY(), true));
+  g.setGradientFill(
+      juce::ColourGradient(theme::teal.withAlpha(0.045f),
+                           bounds.getRight() - bounds.getWidth() * 0.10f,
+                           bounds.getY(), theme::teal.withAlpha(0.0f),
+                           bounds.getRight() - bounds.getWidth() * 0.10f +
+                               bounds.getHeight() * 0.65f,
+                           bounds.getY(), true));
   g.fillRect(bounds);
 
   const float padX = juce::jlimit(20.0f, 44.0f, bounds.getWidth() * 0.032f);
@@ -578,23 +577,23 @@ void HomeView::paint(juce::Graphics &g) {
 
   // Hero card
   drawSoftShadow(g, hero, 22.0f);
-  drawPanel(g, hero, 22.0f, juce::Colour(0xff17222d),
-            juce::Colour(0xff101821), juce::Colour(0xff283848));
+  drawPanel(g, hero, 22.0f, juce::Colour(0xff17222d), juce::Colour(0xff101821),
+            juce::Colour(0xff283848));
 
   // Faint top edge highlight
   g.setGradientFill(juce::ColourGradient(
       juce::Colours::white.withAlpha(0.14f), hero.getX() + 24.0f, hero.getY(),
       juce::Colours::white.withAlpha(0.0f), hero.getRight() - 24.0f,
       hero.getY(), false));
-  g.drawLine(hero.getX() + 24.0f, hero.getY() + 1.0f,
-             hero.getRight() - 24.0f, hero.getY() + 1.0f, 1.0f);
+  g.drawLine(hero.getX() + 24.0f, hero.getY() + 1.0f, hero.getRight() - 24.0f,
+             hero.getY() + 1.0f, 1.0f);
 
   const float heroPadX = juce::jlimit(20.0f, 34.0f, hero.getWidth() * 0.028f);
   const float heroPadY = juce::jlimit(18.0f, 30.0f, hero.getHeight() * 0.07f);
   auto heroInner = hero.reduced(heroPadX, heroPadY);
-  auto visualArea =
-      heroInner.removeFromRight(heroInner.getWidth() * 0.46f);
-  heroInner.removeFromRight(juce::jlimit(16.0f, 30.0f, hero.getWidth() * 0.025f));
+  auto visualArea = heroInner.removeFromRight(heroInner.getWidth() * 0.46f);
+  heroInner.removeFromRight(
+      juce::jlimit(16.0f, 30.0f, hero.getWidth() * 0.025f));
   drawHeroCopy(g, heroInner);
   drawFretboardVisual(g, visualArea);
 
@@ -607,8 +606,8 @@ void HomeView::paint(juce::Graphics &g) {
     int iconKind;
   } cards[] = {
       {"Precision Tuner",
-       "Chromatic tuning with clear pitch feedback for every string.",
-       "01", theme::amber, 0},
+       "Chromatic tuning with clear pitch feedback for every string.", "01",
+       theme::amber, 0},
       {"Bend & Vibrato Lab",
        "Visualise bends, vibrato depth and expressive pitch in real time.",
        "02", theme::teal, 1},
@@ -618,8 +617,7 @@ void HomeView::paint(juce::Graphics &g) {
   };
 
   const float cardGap = gap;
-  const float cardWidth =
-      (cardsRow.getWidth() - cardGap * 2.0f) / 3.0f;
+  const float cardWidth = (cardsRow.getWidth() - cardGap * 2.0f) / 3.0f;
   for (int i = 0; i < 3; ++i) {
     auto card = cardsRow.removeFromLeft(cardWidth);
     drawFeatureCard(g, card, cards[i].title, cards[i].description,

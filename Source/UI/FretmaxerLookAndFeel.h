@@ -12,6 +12,16 @@ public:
     setColour(juce::Label::textColourId, theme::textMuted);
     setColour(juce::TooltipWindow::backgroundColourId, theme::surfaceHigh);
     setColour(juce::TooltipWindow::textColourId, theme::text);
+    setColour(juce::ComboBox::backgroundColourId, theme::surfaceLow);
+    setColour(juce::ComboBox::outlineColourId, theme::border);
+    setColour(juce::ComboBox::textColourId, theme::text);
+    setColour(juce::ComboBox::arrowColourId, theme::amber);
+    setColour(juce::ComboBox::focusedOutlineColourId, theme::amber);
+    setColour(juce::PopupMenu::backgroundColourId, theme::surface);
+    setColour(juce::PopupMenu::textColourId, theme::text);
+    setColour(juce::PopupMenu::highlightedBackgroundColourId,
+              theme::amber.withAlpha(0.22f));
+    setColour(juce::PopupMenu::highlightedTextColourId, theme::amberBright);
   }
 
   void drawButtonBackground(juce::Graphics &g, juce::Button &button,

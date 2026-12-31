@@ -2,7 +2,7 @@
 
 ## Project
 
-Fretmaxer is a desktop guitar-assistant app built with C++17 and the JUCE framework. It is a personal hobby project for learning audio programming. Current UI includes Home, Tuner, and Bend/Vibrato views (the latter two are placeholders).
+Fretmaxer is a desktop guitar-assistant app built with C++17 and the JUCE framework. It is a personal hobby project for learning audio programming. Current UI includes Home, Tuner, and Bend/Vibrato views.
 
 ## License
 
@@ -20,7 +20,8 @@ Fretmaxer is a desktop guitar-assistant app built with C++17 and the JUCE framew
 - `Source/UI/Theme.h` — shared colours and font helper (`fretmaxer::theme`).
 - `Source/UI/FretmaxerLookAndFeel.h` — custom button drawing.
 - `Source/UI/LayoutUtils.h` — screen-size helpers.
-- `Source/UI/TunerView.h`, `Source/UI/BendVibratoView.{h,cpp}` — placeholder views.
+- `Source/UI/TunerView.{h,cpp}` — tuner screen: tuning selector, current note/guitar view, and pitch meter (dummy display values; no pitch detection yet).
+- `Source/UI/BendVibratoView.{h,cpp}` — placeholder view.
 - `JUCE/` — JUCE submodule; do not edit unless the task requires it.
 
 ## Build

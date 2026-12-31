@@ -64,7 +64,12 @@ BodyComponent::BodyComponent() {
   addChildComponent(bendVibratoView_);
 }
 
-void BodyComponent::resized() { homeView_.setBounds(getLocalBounds()); }
+void BodyComponent::resized() {
+  const auto bounds = getLocalBounds();
+  homeView_.setBounds(bounds);
+  tunerView_.setBounds(bounds);
+  bendVibratoView_.setBounds(bounds);
+}
 
 void BodyComponent::renderAccordingToMode(ViewMode mode) {
   juce::Component *newView = getViewForMode(mode);
