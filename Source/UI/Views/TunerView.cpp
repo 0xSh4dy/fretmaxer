@@ -1,5 +1,5 @@
-#include "TunerView.h"
-#include "Theme.h"
+#include "UI/Theme.h"
+#include "UI/Views/TunerView.h"
 
 #include <array>
 #include <cmath>

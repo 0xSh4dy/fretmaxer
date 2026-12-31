@@ -14,9 +14,16 @@ juce_add_gui_app(Fretmaxer
 target_sources(Fretmaxer PRIVATE
     Source/Main.cpp
     Source/MainComponent.cpp
-    Source/UI/BendVibratoView.cpp
-    Source/UI/HomeView.cpp
-    Source/UI/TunerView.cpp
+    Source/UI/Layout/BodyComponent.cpp
+    Source/UI/Layout/FooterComponent.cpp
+    Source/UI/Layout/HeaderComponent.cpp
+    Source/UI/Views/BendVibratoView.cpp
+    Source/UI/Views/HomeView.cpp
+    Source/UI/Views/TunerView.cpp
+)
+
+target_include_directories(Fretmaxer PRIVATE
+    Source
 )
 
 target_compile_definitions(
