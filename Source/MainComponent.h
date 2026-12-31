@@ -4,17 +4,21 @@
 #include "UI/Layout/BodyComponent.h"
 #include "UI/Layout/FooterComponent.h"
 #include "UI/Layout/HeaderComponent.h"
+#include "juce_audio_utils/juce_audio_utils.h"
 #include "juce_graphics/juce_graphics.h"
-#include "juce_gui_basics/juce_gui_basics.h"
 
 namespace fretmaxer {
-class MainComponent : public juce::Component {
+class MainComponent : public juce::AudioAppComponent {
 public:
   MainComponent();
   ~MainComponent() override;
 
   void resized() override;
   void paint(juce::Graphics &g) override;
+  void prepareToPlay(int samplesPerBlockExpected, double sampleRate) override;
+  void
+  getNextAudioBlock(const juce::AudioSourceChannelInfo &bufferToFill) override;
+  void releaseResources() override;
 
 private:
   FretmaxerLookAndFeel lookAndFeel_;

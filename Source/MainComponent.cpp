@@ -34,4 +34,10 @@ void MainComponent::resized() {
   footer_.setBounds(area.removeFromBottom(footerHeight));
   body_.setBounds(area);
 }
+
+void MainComponent::prepareToPlay(int samplesPerBlockExpected,
+                                  double sampleRate) {}
+void MainComponent::getNextAudioBlock(
+    const juce::AudioSourceChannelInfo &bufferToFill) {}
+void MainComponent::releaseResources() {}
 } // namespace fretmaxer
