@@ -20,6 +20,7 @@ target_sources(Fretmaxer PRIVATE
     Source/UI/Views/BendVibratoView.cpp
     Source/UI/Views/HomeView.cpp
     Source/UI/Views/TunerView.cpp
+    Source/Audio/PitchDetector.cpp
 )
 
 target_include_directories(Fretmaxer PRIVATE

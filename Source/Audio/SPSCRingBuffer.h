@@ -1,10 +1,12 @@
 #pragma once
 
+#include "Constants.h"
+
+#include <juce_core/juce_core.h>
+
 #include <algorithm>
 #include <array>
 #include <cstddef>
-#include <juce_core/juce_core.h>
-
 namespace fretmaxer {
 template <typename T, const size_t N> class SPSCRingBuffer {
 public:
@@ -53,4 +55,6 @@ private:
   juce::AbstractFifo fifo_;
   std::array<T, N> buffer_;
 };
+
+using DefaultAudioBuffer = SPSCRingBuffer<float,constants::kMaxSamples>;
 } // namespace fretmaxer

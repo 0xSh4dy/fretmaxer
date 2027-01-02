@@ -1,7 +1,7 @@
 #include "UI/Layout/BodyComponent.h"
 
 namespace fretmaxer {
-BodyComponent::BodyComponent() {
+BodyComponent::BodyComponent(PitchState &pitchState) : tunerView_(pitchState) {
   activeView_ = &homeView_;
   addAndMakeVisible(homeView_);
   addChildComponent(tunerView_);

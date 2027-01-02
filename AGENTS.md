@@ -32,7 +32,7 @@ cmake -B build -DCMAKE_BUILD_TYPE=Debug
 cmake --build build --parallel
 ```
 
-Run on Linux: `./build/Fretmaxer_artefacts/debug/fretmaxer`.
+Run on Linux: `./build/Fretmaxer_artefacts/Debug/fretmaxer`.
 
 If new source files are added, register them in `target_sources` in `CMakeLists.txt`.
 
@@ -41,6 +41,7 @@ If new source files are added, register them in `target_sources` in `CMakeLists.
 - C++17, JUCE types fully qualified (e.g. `juce::Component`); `DONT_SET_USING_JUCE_NAMESPACE=1` is set.
 - All app code lives in `namespace fretmaxer`; UI helpers in `namespace fretmaxer::theme` / `fretmaxer::layout`.
 - 2-space indentation, 80-column-ish wrapping, trailing underscores for private members (`fileLogger_`, `mainWindow_`).
+- Class definitions must live in header files; keep method implementations in `.cpp` files.
 - Use palette constants and `theme::uiFont(...)` from `Source/UI/Theme.h` rather than hard-coded colours/fonts where practical.
 - Use the `LOG(...)` macro from `Source/Log.h` for logging.
 - Do not include the generated `JuceHeader.h` — it pulls in too many modules/dependencies. Include only the specific JUCE module headers needed (e.g. `juce_gui_basics/juce_gui_basics.h`).

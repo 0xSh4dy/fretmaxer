@@ -5,7 +5,9 @@
 #include "juce_core/juce_core.h"
 
 namespace fretmaxer {
-MainComponent::MainComponent() {
+MainComponent::MainComponent()
+    : body_(pitchState_),
+      pitchDetectorThread_(audioBuffReadyEvent_, ringBuffer_, pitchState_) {
   setLookAndFeel(&lookAndFeel_);
   setOpaque(true);
 
@@ -44,6 +46,9 @@ void MainComponent::prepareToPlay(int samplesPerBlockExpected,
                                   double sampleRate) {
   juce::ignoreUnused(samplesPerBlockExpected);
   sampleRate_ = sampleRate;
+  pitchDetectorThread_.setSampleRate(sampleRate_);
+  bool retval = pitchDetectorThread_.startThread();
+  LOG("startThread returned " << (int)retval << "\n");
 }
 
 void MainComponent::getNextAudioBlock(
@@ -58,5 +63,7 @@ void MainComponent::getNextAudioBlock(
   }
   audioBuffReadyEvent_.signal();
 }
-void MainComponent::releaseResources() {}
+void MainComponent::releaseResources() {
+  pitchDetectorThread_.stopThread(1000);
+}
 } // namespace fretmaxer
